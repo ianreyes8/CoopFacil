@@ -29,7 +29,7 @@ namespace CoopFacil.Pages
         protected void btnRegistrar_Click(object sender, EventArgs e)
         {
             string nombre = txtNombre.Text.Trim();
-            string email = txtEmail.Text.Trim();
+            string email = txtEmail.Text.Trim().ToLowerInvariant();
             string password = txtPassword.Text;
             string passwordConfirm = txtPasswordConfirm.Text;
             string tipoAcceso = ddlTipoAcceso.SelectedValue;

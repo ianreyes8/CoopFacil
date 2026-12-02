@@ -64,7 +64,7 @@
 
                 <div>
                     <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Correo Electrónico <span class="text-emerald-600 dark:text-emerald-400">*</span></label>
-                    @if (Model.txtEmail.Visible) { <input type="email" id="txtEmail" name="txtEmail" class="@Model.txtEmail.CssClass" disabled="@(Model.txtEmail.Enabled ? null : "disabled")" placeholder="correo@@ejemplo.com" value="@Model.txtEmail.Text" @Html.Raw(Model.txtEmail.AtributosExtra()) /> }
+                    @if (Model.txtEmail.Visible) { <input type="email" id="txtEmail" name="txtEmail" class="@Model.txtEmail.CssClass" disabled="@(Model.txtEmail.Enabled ? null : "disabled")" autocapitalize="off" oninput="forzarMinusculas(this)" placeholder="correo@@ejemplo.com" value="@Model.txtEmail.Text" @Html.Raw(Model.txtEmail.AtributosExtra()) /> }
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -137,6 +137,20 @@
         function filtrarSoloLetras(input) {
             if (!input) return;
             input.value = input.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');
+        }
+
+        function forzarMinusculas(input) {
+            if (!input) return;
+            var inicio = input.selectionStart;
+            var fin = input.selectionEnd;
+            var valorAnterior = input.value;
+            var valorMinuscula = valorAnterior.toLowerCase();
+            if (valorMinuscula !== valorAnterior) {
+                input.value = valorMinuscula;
+                if (inicio !== null && fin !== null) {
+                    input.setSelectionRange(inicio, fin);
+                }
+            }
         }
 
         document.addEventListener('DOMContentLoaded', function () {
