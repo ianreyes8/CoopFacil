@@ -83,10 +83,11 @@ namespace CoopFacil.Pages
             {
                 using (MySqlConnection con = new MySqlConnection(conexionStr))
                 {
-                    string query = @"SELECT TieneCuentaAhorro, NumeroCuenta, DUI FROM Usuarios WHERE Email = @Email OR (DUI = @DUI AND NULLIF(@DUI, '') IS NOT NULL)";
+                    string duiHash = CifradoDatos.HashBusqueda(duiCliente, "dui");
+                    string query = @"SELECT TieneCuentaAhorro, NumeroCuenta, DUI FROM Usuarios WHERE Email = @Email OR (DUIHash = @DUIHash AND NULLIF(@DUIHash, '') IS NOT NULL)";
                     MySqlCommand cmd = new MySqlCommand(query, con);
                     cmd.Parameters.AddWithValue("@Email", correoCliente ?? "");
-                    cmd.Parameters.AddWithValue("@DUI", duiCliente ?? "");
+                    cmd.Parameters.AddWithValue("@DUIHash", duiHash ?? "");
 
                     try
                     {

@@ -38,10 +38,11 @@ namespace CoopFacil.Pages
             {
                 using (MySqlConnection con = new MySqlConnection(conexionStr))
                 {
-                    string query = @"SELECT TieneCuentaAhorro, NumeroCuenta, DUI FROM Usuarios WHERE Email = @Email OR (DUI = @DUI AND NULLIF(@DUI, '') IS NOT NULL)";
+                    string duiHash = CifradoDatos.HashBusqueda(dui, "dui");
+                    string query = @"SELECT TieneCuentaAhorro, NumeroCuenta, DUI FROM Usuarios WHERE Email = @Email OR (DUIHash = @DUIHash AND NULLIF(@DUIHash, '') IS NOT NULL)";
                     MySqlCommand cmd = new MySqlCommand(query, con);
                     cmd.Parameters.AddWithValue("@Email", correo ?? "");
-                    cmd.Parameters.AddWithValue("@DUI", dui ?? "");
+                    cmd.Parameters.AddWithValue("@DUIHash", duiHash ?? "");
 
                     try
                     {
@@ -54,7 +55,9 @@ namespace CoopFacil.Pages
                                 if (tieneCuentaBD)
                                 {
                                     string numCuenta = reader["NumeroCuenta"] != DBNull.Value ? reader["NumeroCuenta"].ToString() : "";
-                                    string duiBD = reader["DUI"] != DBNull.Value ? reader["DUI"].ToString() : "";
+                                    string duiBD = reader["DUI"] != DBNull.Value
+                                        ? CifradoDatos.Descifrar(reader["DUI"].ToString())
+                                        : "";
 
                                     Session["TieneCuentaAhorro"] = true;
                                     if (!string.IsNullOrEmpty(numCuenta)) Session["NumeroCuentaAhorro"] = numCuenta;
@@ -146,14 +149,17 @@ namespace CoopFacil.Pages
             {
                 using (MySqlConnection con = new MySqlConnection(conexionStr))
                 {
+                    string duiHash = CifradoDatos.HashBusqueda(dui, "dui");
                     string query = @"UPDATE Usuarios 
-                                     SET TieneCuentaAhorro = 1, NumeroCuenta = @NumeroCuenta, DUI = CASE WHEN DUI IS NULL AND NULLIF(@DUI, '') IS NOT NULL THEN @DUI ELSE DUI END 
+                                     SET TieneCuentaAhorro = 1, NumeroCuenta = @NumeroCuenta, DUI = CASE WHEN DUI IS NULL AND NULLIF(@DUI, '') IS NOT NULL THEN @DUI ELSE DUI END,
+                                         DUIHash = CASE WHEN DUIHash IS NULL AND NULLIF(@DUIHash, '') IS NOT NULL THEN @DUIHash ELSE DUIHash END
                                      WHERE (Email = @Email AND NULLIF(@Email, '') IS NOT NULL) 
-                                        OR (DUI = @DUI AND NULLIF(@DUI, '') IS NOT NULL)";
+                                        OR (DUIHash = @DUIHash AND NULLIF(@DUIHash, '') IS NOT NULL)";
 
                     MySqlCommand cmd = new MySqlCommand(query, con);
                     cmd.Parameters.AddWithValue("@NumeroCuenta", numeroCuenta);
-                    cmd.Parameters.AddWithValue("@DUI", dui ?? "");
+                    cmd.Parameters.AddWithValue("@DUI", CifradoDatos.Cifrar(CifradoDatos.NormalizarDUI(dui)));
+                    cmd.Parameters.AddWithValue("@DUIHash", duiHash ?? "");
                     cmd.Parameters.AddWithValue("@Email", correo ?? "");
 
                     try

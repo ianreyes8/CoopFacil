@@ -105,9 +105,10 @@ namespace CoopFacil.Pages
                         }
                     }
 
-                    using (MySqlCommand checkDui = new MySqlCommand("SELECT COUNT(*) FROM Usuarios WHERE DUI = @Dui", con))
+                    string duiHash = CifradoDatos.HashBusqueda(dui, "dui");
+                    using (MySqlCommand checkDui = new MySqlCommand("SELECT COUNT(*) FROM Usuarios WHERE DUIHash = @DuiHash", con))
                     {
-                        checkDui.Parameters.AddWithValue("@Dui", dui);
+                        checkDui.Parameters.AddWithValue("@DuiHash", duiHash);
                         if (Convert.ToInt32(checkDui.ExecuteScalar()) > 0)
                         {
                             MostrarError("Este DUI ya se encuentra registrado en CoopFacil.");
@@ -121,8 +122,8 @@ namespace CoopFacil.Pages
                         numeroSocio = BancoDatos.GenerarNumeroSocioUnico(con, tx);
 
                         string insertUserQuery = @"
-                            INSERT INTO Usuarios (NombreCompleto, Email, Password, TipoAcceso, NumeroSocio, Saldo, CDT, Prestamo, NumeroCuenta, DUI, Telefono, FechaRegistro)
-                            VALUES (@Nombre, @Email, @Password, @TipoAcceso, @NumeroSocio, @Saldo, 0.00, 0.00, @NumeroCuenta, @Dui, @Telefono, @FechaRegistro)";
+                            INSERT INTO Usuarios (NombreCompleto, Email, Password, TipoAcceso, NumeroSocio, Saldo, CDT, Prestamo, NumeroCuenta, DUI, DUIHash, Telefono, FechaRegistro)
+                            VALUES (@Nombre, @Email, @Password, @TipoAcceso, @NumeroSocio, @Saldo, 0.00, 0.00, @NumeroCuenta, @Dui, @DuiHash, @Telefono, @FechaRegistro)";
 
                         using (MySqlCommand insertCmd = new MySqlCommand(insertUserQuery, con, tx))
                         {
@@ -133,8 +134,9 @@ namespace CoopFacil.Pages
                             insertCmd.Parameters.AddWithValue("@NumeroSocio", numeroSocio);
                             insertCmd.Parameters.AddWithValue("@Saldo", BancoDatos.SaldoBienvenida);
                             insertCmd.Parameters.AddWithValue("@NumeroCuenta", numeroCuenta);
-                            insertCmd.Parameters.AddWithValue("@Dui", dui);
-                            insertCmd.Parameters.AddWithValue("@Telefono", telefono);
+                            insertCmd.Parameters.AddWithValue("@Dui", CifradoDatos.Cifrar(dui));
+                            insertCmd.Parameters.AddWithValue("@DuiHash", CifradoDatos.HashBusqueda(dui, "dui"));
+                            insertCmd.Parameters.AddWithValue("@Telefono", CifradoDatos.Cifrar(telefono));
                             insertCmd.Parameters.AddWithValue("@FechaRegistro", DateTime.Now);
 
                             insertCmd.ExecuteNonQuery();

@@ -27,7 +27,9 @@ namespace CoopFacil.Helpers
                 correo = r["Email"].ToString();
                 numeroSocio = Texto(r, "NumeroSocio");
                 saldo = Decimal(r, "Saldo"); cdt = Decimal(r, "CDT"); prestamo = Decimal(r, "Prestamo");
-                dui = Texto(r, "DUI"); telefono = Texto(r, "Telefono"); numCuenta = Texto(r, "NumeroCuenta");
+                dui = CifradoDatos.Descifrar(Texto(r, "DUI"));
+                telefono = CifradoDatos.Descifrar(Texto(r, "Telefono"));
+                numCuenta = Texto(r, "NumeroCuenta");
                 tieneCuenta = r["TieneCuentaAhorro"] != DBNull.Value && Convert.ToBoolean(r["TieneCuentaAhorro"]);
             }
 

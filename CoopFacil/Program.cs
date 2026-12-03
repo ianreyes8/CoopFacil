@@ -34,6 +34,9 @@ System.Configuration.ConfigurationManager.Inicializar(builder.Configuration);
 
 var app = builder.Build();
 
+// Migra datos existentes y vuelve a cifrar nuevos valores de manera idempotente al arrancar.
+CoopFacil.Helpers.MigracionDatosCifrados.Ejecutar();
+
 app.UseForwardedHeaders();
 
 // Errores con una página del sitio (404, 500...) en lugar de la pantalla en blanco del navegador.

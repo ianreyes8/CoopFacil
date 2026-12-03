@@ -25,8 +25,9 @@ CREATE TABLE IF NOT EXISTS Usuarios (
     Saldo             DECIMAL(18,2)  NOT NULL DEFAULT 0.00,
     CDT               DECIMAL(18,2)  NOT NULL DEFAULT 0.00,
     Prestamo          DECIMAL(18,2)  NOT NULL DEFAULT 0.00,
-    DUI               VARCHAR(20)    NULL,
-    Telefono          VARCHAR(20)    NULL,
+    DUI               VARCHAR(512)   NULL,
+    DUIHash           CHAR(64)       NULL,
+    Telefono          VARCHAR(512)   NULL,
     TieneCuentaAhorro TINYINT(1)     NOT NULL DEFAULT 0,
     NumeroCuenta      VARCHAR(30)    NULL,
     FechaRegistro     DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -34,7 +35,7 @@ CREATE TABLE IF NOT EXISTS Usuarios (
     UNIQUE KEY UQ_Usuarios_Email (Email),
     UNIQUE KEY UQ_Usuarios_NumeroSocio (NumeroSocio),
     UNIQUE KEY UQ_Usuarios_NumeroCuenta (NumeroCuenta),
-    UNIQUE KEY UQ_Usuarios_DUI (DUI),                 -- un DUI, una cuenta (los NULL no cuentan)
+    UNIQUE KEY UQ_Usuarios_DUIHash (DUIHash),         -- índice estable sobre el hash del DUI, nunca sobre el texto cifrado
     CONSTRAINT CK_Usuarios_Saldo CHECK (Saldo >= 0)   -- el saldo nunca puede quedar negativo
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -133,13 +134,6 @@ CREATE TABLE IF NOT EXISTS RecuperacionClave (
         REFERENCES Usuarios (IdUsuario) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 8. ACTUALIZACION PARA BASES YA CREADAS: un DUI solo puede pertenecer a un socio.
--- (En una base nueva el indice ya viene en CREATE TABLE; aqui se agrega a las que ya existian.)
-SET @existe_dui := (SELECT COUNT(*) FROM information_schema.statistics
-                    WHERE table_schema = DATABASE() AND table_name = 'Usuarios' AND index_name = 'UQ_Usuarios_DUI');
--- Si ya hubiera dos socios con el mismo DUI, no se crea el indice (la aplicacion igual impide nuevos duplicados).
-SET @duplicados_dui := (SELECT COUNT(*) FROM (SELECT DUI FROM Usuarios WHERE DUI IS NOT NULL GROUP BY DUI HAVING COUNT(*) > 1) d);
-SET @sql_dui := IF(@existe_dui = 0 AND @duplicados_dui = 0, 'ALTER TABLE Usuarios ADD UNIQUE KEY UQ_Usuarios_DUI (DUI)', 'SELECT 1');
-PREPARE stmt_dui FROM @sql_dui;
-EXECUTE stmt_dui;
-DEALLOCATE PREPARE stmt_dui;
+-- 8. ACTUALIZACION PARA BASES YA CREADAS:
+-- La aplicación cifra DUI y teléfono al arrancar, aumenta los campos y crea DUIHash.
+-- No se debe ejecutar una migración SQL manual sin primero configurar DatosCifradosClave.

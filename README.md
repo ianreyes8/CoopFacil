@@ -3,7 +3,7 @@
 Sitio web de una cooperativa de ahorro y crédito. Los socios abren su cuenta, solicitan créditos, reciben una
 tarjeta virtual de débito y envían dinero a otros socios, todo desde el navegador.
 
-**Tecnologías:** ASP.NET Core Razor Pages (.NET 10) · MariaDB / MySQL · Tailwind CSS · iTextSharp (PDF) · Resend (correo)
+**Tecnologías:** ASP.NET Core Razor Pages (.NET 11) · MariaDB / MySQL · Tailwind CSS · iTextSharp (PDF) · Resend (correo)
 
 > Proyecto académico: los saldos, la tarjeta y las transferencias son datos de demostración y no representan
 > dinero real.
@@ -85,7 +85,7 @@ Cada página es un trío de archivos con el mismo nombre. Por ejemplo, `Transfer
 
 | Herramienta | Para qué | Cómo comprobarla |
 |---|---|---|
-| [.NET SDK 10](https://dotnet.microsoft.com/download) | Compilar y ejecutar el sitio | `dotnet --version` muestra `10.x` |
+| [.NET SDK 11](https://dotnet.microsoft.com/download) | Compilar y ejecutar el sitio | `dotnet --version` muestra `11.x` |
 | [XAMPP](https://www.apachefriends.org/) (módulo MySQL) o cualquier MariaDB/MySQL | Base de datos | El módulo MySQL aparece en verde |
 | [Git](https://git-scm.com/) | Descargar el proyecto | `git --version` |
 | Node.js 18 o superior | **Solo** si vas a cambiar clases de Tailwind | `node --version` |
@@ -178,6 +178,7 @@ Si la actualización cambió `sql/coopfacil_mariadb.sql`, vuelve a importarlo en
 |---|---|---|
 | Base de datos | `ConnectionStrings:CoopFacilDB` en `appsettings.json` (XAMPP: puerto `3306`, usuario `root`, sin clave). Si tu puerto es otro, sobrescríbela en `appsettings.Local.json` | Variable `MYSQL_URL` |
 | Correo con Resend | `ResendApiKey` y `ResendRemitente` en `appsettings.Local.json` | `AppSettings__ResendApiKey`, `AppSettings__ResendRemitente` |
+| Cifrado de DUI y teléfono | `DatosCifradosClave` en `appsettings.Local.json` | `AppSettings__DatosCifradosClave` |
 | Correo con SMTP (respaldo en local) | `SmtpCorreoEmisor`, `SmtpPassword`, `SmtpHost`, `SmtpPort` | `AppSettings__Smtp...` |
 | Dirección pública del sitio | opcional | `AppSettings__UrlPublica`, por ejemplo `https://tudominio.com` |
 | Zona horaria | la del equipo | `TZ=America/El_Salvador` |
@@ -243,7 +244,8 @@ Los estilos propios (animaciones, tarjeta virtual, barra de navegación) están 
 2. Importa `sql/coopfacil_mariadb.sql` en esa base, sin las dos primeras sentencias (`CREATE DATABASE` y `USE`).
 3. Agrega un servicio **desde este repositorio de GitHub** (rama `master`); Railway detecta ASP.NET Core.
 4. En las variables del servicio web agrega `MYSQL_URL` (con la referencia `${{ NombreDelServicioDB.MYSQL_URL }}`),
-   las variables `AppSettings__...` del correo, `AppSettings__UrlPublica` y `TZ=America/El_Salvador`.
+   las variables `AppSettings__...` del correo, `AppSettings__DatosCifradosClave`,
+   `AppSettings__UrlPublica` y `TZ=America/El_Salvador`.
 5. En **Settings → Networking** genera un dominio público o conecta el tuyo.
 
 Notas sobre el correo:
@@ -261,7 +263,7 @@ Notas sobre el correo:
 
 | Síntoma | Solución |
 |---|---|
-| `dotnet --version` no muestra 10.x | Instala el SDK de .NET 10 y abre una terminal nueva. |
+| `dotnet --version` no muestra 11.x | Instala el SDK de .NET 11 y abre una terminal nueva. |
 | Windows bloquea `CoopFacil.exe` | Ejecuta `dotnet run -p:UseAppHost=false`. |
 | `Unable to connect to any of the specified MySQL hosts` o `MySqlException` | MySQL no está iniciado en XAMPP, o su **puerto** no es el 3306. Mira el puerto en el panel de XAMPP y ajústalo en `appsettings.Local.json` (paso 4 de la instalación). |
 | phpMyAdmin dice que la tabla ya existe | Usa el `sql/coopfacil_mariadb.sql` más reciente (`git pull`); ya no falla al importarlo de nuevo. |

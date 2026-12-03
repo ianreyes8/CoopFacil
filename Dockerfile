@@ -1,5 +1,5 @@
 # ---- Compilación ----
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # Primero solo el .csproj, para aprovechar la caché de la restauración de paquetes
@@ -10,7 +10,7 @@ COPY CoopFacil/ CoopFacil/
 RUN dotnet publish CoopFacil/CoopFacil.csproj -c Release -o /app --no-restore
 
 # ---- Ejecución ----
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 COPY --from=build /app .
 
