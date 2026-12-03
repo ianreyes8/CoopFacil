@@ -16,9 +16,10 @@
 
   <ItemGroup>
     <!-- Conector ADO.NET para MariaDB / MySQL (reemplaza a System.Data.SqlClient) -->
-    <PackageReference Include="MySqlConnector" Version="2.4.0" />
+    <PackageReference Include="MySqlConnector" Version="2.6.1" />
     <!-- iTextSharp para .NET moderno (misma API iTextSharp.text.* que usaba el proyecto) -->
     <PackageReference Include="iTextSharp.LGPLv2.Core" Version="1.9.4" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.3.1" />
   </ItemGroup>
 
 </Project>
