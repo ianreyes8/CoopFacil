@@ -21,6 +21,13 @@ builder.Services.AddRazorPages(opciones =>
     opciones.Conventions.AddPageRoute("/Index", "");
 });
 
+builder.Services.Configure<Microsoft.AspNetCore.Antiforgery.AntiforgeryOptions>(opciones =>
+{
+    opciones.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? Microsoft.AspNetCore.Http.CookieSecurePolicy.SameAsRequest
+        : Microsoft.AspNetCore.Http.CookieSecurePolicy.Always;
+});
+
 // Railway termina el HTTPS delante de la aplicación: confiar en sus cabeceras X-Forwarded-*.
 builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
 {
@@ -41,7 +48,23 @@ app.UseForwardedHeaders();
 
 // Errores con una página del sitio (404, 500...) en lugar de la pantalla en blanco del navegador.
 // En desarrollo se conserva la página de detalle del error para poder depurar.
-if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/Error");
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error");
+    app.UseHsts();
+}
+
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        return Task.CompletedTask;
+    });
+    await next();
+});
+
 app.UseStatusCodePagesWithReExecute("/Error", "?codigo={0}");
 
 // Cultura fija para que montos y fechas se interpreten siempre igual,
